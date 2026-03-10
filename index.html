@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Computer Architecture</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+  /* Professional Academic Font Pairing */
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Roboto:wght@400;500&display=swap');
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #F4F6FA; /* soft academic grey */
+    color: #1F2937; /* dark slate */
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .quiz-box {
+    background: #FFFFFF;
+    width: 95%;
+    max-width: 700px;
+    padding: 34px;
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.08);
+    border: 1px solid #E5E7EB;
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 14px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    color: #1E3A8A; /* indigo */
+    letter-spacing: 0.6px;
+  }
+
+  .counter {
+    text-align: center;
+    font-size: 14px;
+    color: #6B7280;
+    margin-bottom: 22px;
+  }
+
+  .question {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 22px;
+    line-height: 1.7;
+    color: #111827;
+  }
+
+  .options button {
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    background: #EEF2FF; /* light indigo tint */
+    border: 1px solid #D1D5DB;
+    border-radius: 14px;
+    color: #1F2937;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.2s ease;
+  }
+
+  .options button:hover {
+    border-color: #14B8A6; /* teal accent */
+    background: #E0F2F1;
+  }
+
+  .options button.correct {
+    background: #D1FAE5; /* success mint */
+    border-color: #10B981;
+    color: #065F46;
+  }
+
+  .options button.wrong {
+    background: #FEE2E2; /* soft red */
+    border-color: #EF4444;
+    color: #7F1D1D;
+  }
+
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  .nav-buttons button {
+    flex: 1;
+    padding: 14px;
+    background: #1E3A8A; /* strong indigo */
+    border: none;
+    border-radius: 14px;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nav-buttons button:hover:not(:disabled) {
+    background: #162F6B;
+  }
+
+  .nav-buttons button:disabled {
+    background: #D1D5DB;
+    color: #6B7280;
+    cursor: not-allowed;
+  }
+
+  .restart-btn {
+    margin-top: 26px;
+    width: 100%;
+    padding: 15px;
+    background: #14B8A6; /* teal */
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .restart-btn:hover {
+    background: #0F766E;
+  }
+
+  .result {
+    text-align: center;
+    font-size: 18px;
+    margin-top: 24px;
+    font-weight: 600;
+    color: #1E3A8A;
+  }
+</style>
+
+</style>
+</head>
+<body>
+
+
+<div class="quiz-box">
+  <h1>AIT 311 Quiz</h1>
+  <div class="counter" id="counter"></div>
+
+  <div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+
+  <div class="nav-buttons">
+    <button id="prevBtn">Previous</button>
+    <button id="nextBtn">Next</button>
+  </div>
+
+  <div class="result" id="result" style="display:none;"></div>
+
+<button class="restart-btn" id="restartBtn" style="display:none;">Restart Quiz</button>
+</div>
+
+<script>
+const quizData = [
+  
+
+{
+q: "The primary purpose of instruction pipelining in modern processors is to:",
+o: ["Reduce clock frequency", "Increase instruction throughput", "Decrease memory size", "Eliminate branch instructions"],
+a: 1
+},
+
+{
+q: "In computer architecture, the term 'latency' refers to:",
+o: ["Number of instructions executed per second", "Time required to complete a single operation", "Clock cycles per instruction", "Amount of memory accessed"],
+a: 1
+},
+{
+q: "Which component of the CPU performs arithmetic and logical operations?",
+o: ["Control Unit", "Arithmetic Logic Unit", "Instruction Register", "Program Counter"],
+a: 1
+},
+
+
+{
+q: "The difference between RISC and CISC architectures primarily lies in:",
+o: ["Clock speed", "Instruction set complexity", "Memory size", "Cache organization"],
+a: 1
+},
+{
+q: "Which register holds the address of the next instruction to be executed?",
+o: ["Instruction Register", "Memory Address Register", "Program Counter", "Accumulator"],
+a: 2
+},
+{
+q: "In virtual memory systems, the mapping between virtual addresses and physical addresses is handled by:",
+o: ["Arithmetic Logic Unit", "Memory Management Unit", "Cache Controller", "Control Unit"],
+a: 1
+},
+
+
+{
+q: "A superscalar processor improves performance primarily by:",
+o: ["Increasing cache size", "Executing multiple instructions per clock cycle", "Reducing clock frequency", "Increasing memory latency"],
+a: 1
+},
+{
+q: "Which memory type is typically used for cache memory due to its high speed?",
+o: ["DRAM", "SRAM", "ROM", "EEPROM"],
+a: 1
+},
+
+
+
+{
+q: "Which ISA characteristic allows a processor to support complex operations like string manipulation within a single instruction?",
+o: ["Reduced instruction set", "Complex instruction set", "Load-store architecture", "Register-register architecture"],
+a: 1
+},
+
+
+
+{
+q: "Which component interprets machine instructions and generates the necessary control signals?",
+o: ["Arithmetic Logic Unit", "Control Unit", "Memory Buffer Register", "Cache Controller"],
+a: 1
+},
+
+
+
+
+{
+q: "The primary advantage of pipelining in CPU architecture is:",
+o: ["Reduction of instruction latency", "Increase in instruction throughput", "Elimination of hazards", "Reduction of clock cycles per stage"],
+a: 1
+},
+
+{
+q: "Which ISA design philosophy emphasizes simple instructions that execute in a single clock cycle?",
+o: ["CISC architecture", "RISC architecture", "Stack architecture", "Accumulator architecture"],
+a: 1
+},
+{
+q: "Which stage of the instruction pipeline is responsible for retrieving the instruction from memory?",
+o: ["Instruction Decode", "Instruction Fetch", "Execute", "Write Back"],
+a: 1
+},
+{
+q: "Pipeline performance is commonly measured using which metric?",
+o: ["Clock skew", "Instructions per cycle", "Memory bandwidth", "Cache latency"],
+a: 1
+},
+
+{
+q: "Which pipeline stage typically performs arithmetic or logical operations?",
+o: ["Execute stage", "Fetch stage", "Decode stage", "Memory stage"],
+a: 0
+},
+{
+q: "Instruction Set Architecture acts as the interface between:",
+o: ["Software and hardware", "Memory and cache", "Registers and ALU", "Compiler and assembler"],
+a: 0
+},
+
+
+
+{
+q: "Which formula correctly represents CPU execution time?",
+o: ["CPU time = Instruction Count × CPI × Clock Cycle Time", "CPU time = Clock Rate × CPI", "CPU time = Instruction Count ÷ Clock Rate", "CPU time = Cache Size × CPI"],
+a: 0
+},
+
+
+
+{
+q: "Which factor most directly affects processor performance when instruction count remains constant?",
+o: ["Clock rate and CPI", "Cache color", "Instruction format", "Register naming"],
+a: 0
+},
+
+
+{
+q: "Cache memory improves system performance primarily by:",
+o: ["Increasing disk storage", "Reducing average memory access time", "Expanding virtual memory", "Eliminating RAM"],
+a: 1
+},
+
+
+
+
+{
+q: "Virtual memory allows programs to:",
+o: ["Execute without RAM", "Use more memory than physically available", "Access cache directly", "Eliminate page faults"],
+a: 1
+},
+
+{
+q: "In virtual memory systems, when the required page is not found in RAM, the event is called:",
+o: ["Cache miss", "Page fault", "Memory stall", "Instruction trap"],
+a: 1
+},
+{
+q: "Which technique allows the operating system to keep only active pages in main memory?",
+o: ["Paging", "Segmentation", "Demand paging", "Swapping"],
+a: 2
+},
+
+
+{
+q: "When the CPU repeatedly accesses the same memory locations within a short time, it demonstrates:",
+o: ["Spatial locality", "Temporal locality", "Sequential locality", "Logical locality"],
+a: 1
+},
+{
+q: "Which type of locality refers to accessing memory locations that are close to each other?",
+o: ["Temporal locality", "Spatial locality", "Cache locality", "Register locality"],
+a: 1
+},
+
+
+{
+q: "Which logic gate produces an output that is false only when all inputs are true?",
+o: ["AND gate", "OR gate", "NAND gate", "NOR gate"],
+a: 2
+},
+{
+q: "Which digital logic gate is considered a universal gate because it can implement any Boolean function?",
+o: ["AND gate", "NAND gate", "XOR gate", "OR gate"],
+a: 1
+},
+{
+q: "In digital logic design, the Boolean expression A + AB simplifies to:",
+o: ["A", "AB", "B", "A+B"],
+a: 0
+},
+{
+q: "Which combinational circuit converts binary data into a decimal representation for display devices?",
+o: ["Encoder", "Decoder", "Multiplexer", "Comparator"],
+a: 1
+},
+
+
+
+
+{
+q: "Which memory type loses its contents when power is removed?",
+o: ["ROM", "RAM", "EPROM", "Flash memory"],
+a: 1
+},
+{
+q: "Which memory type can be electrically erased and reprogrammed without removing it from the computer?",
+o: ["PROM", "EPROM", "EEPROM", "SRAM"],
+a: 2
+},
+{
+q: "Static RAM (SRAM) stores data using:",
+o: ["Capacitors", "Flip-flops", "Magnetic domains", "Optical pits"],
+a: 1
+},
+
+{
+q: "Which memory type is typically used for firmware storage in embedded systems?",
+o: ["RAM", "ROM", "Cache", "Register memory"],
+a: 1
+},
+{
+q: "Which storage device uses magnetic platters and read/write heads to store data?",
+o: ["Solid State Drive", "Hard Disk Drive", "Optical Disk", "Flash Drive"],
+a: 1
+},
+{
+q: "Which storage technology uses floating-gate transistors to store data?",
+o: ["Magnetic storage", "Optical storage", "Flash memory", "Tape storage"],
+a: 2
+},
+{
+q: "Compared to HDDs, Solid State Drives (SSDs) provide faster performance mainly because they:",
+o: ["Use higher voltage", "Have no moving mechanical parts", "Use optical storage", "Operate with magnetic heads"],
+a: 1
+},
+{
+q: "Which storage medium typically provides the largest capacity for long-term archival storage?",
+o: ["Magnetic tape", "Cache memory", "Registers", "ROM"],
+a: 0
+},
+{
+q: "Which type of optical storage device uses a laser to read and write data?",
+o: ["Hard disk", "DVD", "Magnetic tape", "RAM"],
+a: 1
+},
+{
+q: "In the memory hierarchy, which component provides the fastest access time?",
+o: ["Cache memory", "Main memory", "Registers", "Hard disk"],
+a: 2
+},
+{
+q: "Which storage characteristic refers to the amount of data that can be transferred per unit time?",
+o: ["Latency", "Capacity", "Bandwidth", "Access time"],
+a: 2
+},
+
+{
+q: "A multiprocessor system is best defined as a computer system that:",
+o: ["Uses multiple operating systems simultaneously", "Contains two or more processors sharing a common memory", "Runs multiple programs on a single CPU", "Uses distributed storage systems"],
+a: 1
+},
+{
+q: "In multiprocessor architecture, a system where all processors share equal access to memory is known as:",
+o: ["NUMA architecture", "Symmetric multiprocessing", "Cluster computing", "Vector processing"],
+a: 1
+},
+{
+q: "NUMA architecture differs from SMP because:",
+o: ["Processors share identical memory access time", "Memory access time depends on memory location", "Processors cannot share memory", "Memory is replaced by cache"],
+a: 1
+},
+{
+q: "Cache coherence protocols in multiprocessor systems are used to:",
+o: ["Increase memory capacity", "Maintain consistency among cached copies of data", "Reduce instruction length", "Synchronize processors with I/O devices"],
+a: 1
+},
+{
+q: "Which cache coherence protocol is widely used in multiprocessor systems?",
+o: ["MESI protocol", "FIFO protocol", "TCP protocol", "LRU protocol"],
+a: 0
+},
+{
+q: "The communication pathway that transfers data between components inside a computer is called:",
+o: ["Register", "Bus", "Decoder", "ALU"],
+a: 1
+},
+{
+q: "Which type of bus carries memory addresses from the CPU to other components?",
+o: ["Data bus", "Control bus", "Address bus", "Expansion bus"],
+a: 2
+},
+{
+q: "Which bus is responsible for transmitting actual data between CPU, memory, and peripherals?",
+o: ["Address bus", "Data bus", "Control bus", "Instruction bus"],
+a: 1
+},
+{
+q: "Bus arbitration is necessary when:",
+o: ["Multiple devices request control of the bus simultaneously", "Memory becomes full", "Cache misses occur", "CPU instructions are decoded"],
+a: 0
+},
+
+{
+q: "An instruction format primarily defines:",
+o: ["Instruction execution speed", "Instruction length and field structure", "Cache organization", "Processor clock cycle"],
+a: 1
+},
+{
+q: "Which field in an instruction specifies the operation to be performed?",
+o: ["Opcode", "Operand", "Address field", "Register field"],
+a: 0
+},
+
+
+
+{
+q: "Indexed addressing mode is commonly used for:",
+o: ["Arithmetic operations", "Array access", "Interrupt handling", "Cache management"],
+a: 1
+},
+{
+q: "Parallel processing refers to:",
+o: ["Executing one instruction at a time", "Executing multiple tasks simultaneously using multiple processors", "Running programs sequentially", "Increasing processor clock speed"],
+a: 1
+},
+
+
+{
+q: "Most modern processors are made up of ________?",
+o: [
+"Logic circuits",
+"digital circuits",
+"Boolean gate",
+"logic wires"
+],
+a: 1
+},
+{
+q: "These techniques can be used to ensure system performance optimization except?",
+o: [
+"Parallel processing",
+"Caching",
+"Linear processing",
+"Pipelining"
+],
+a: 2
+},
+{
+q: "Modern processors have the following qualities except?",
+o: [
+"has continuous values",
+"immune to noise",
+"has discrete values",
+"use binary signals"
+],
+a: 0
+},
+{
+q: "What kind of digital circuits depend on input values only?",
+o: [
+"Logic circuits",
+"Sequential circuits",
+"Logic design circuits",
+"Combination circuits"
+],
+a: 3
+},
+{
+q: "Pipelining does the following except ________?",
+o: [
+"Increase throughput",
+"Increase clock cycle",
+"Reduce cycle time",
+"Improve resources utilization"
+],
+a: 1
+},
+{
+q: "Energy consumed during execution of instruction by the processor is measured in ________?",
+o: [
+"Hertz",
+"Ohms",
+"Watt",
+"Gigabyte"
+],
+a: 2
+},
+{
+q: "The following can enhance processor performance for multitasking or multiprogramming except?",
+o: [
+"Paralleling",
+"Pipelining",
+"Benchmarking",
+"Cache memory"
+],
+a: 2
+},
+{
+q: "System latency deals with ________?",
+o: [
+"Time of work",
+"work design",
+"quality of work",
+"amount of work"
+],
+a: 0
+},
+{
+q: "The way the CPU communicates in a computer is called ________?",
+o: [
+"Instruction set architecture",
+"System architecture",
+"Processor architecture",
+"Buffering"
+],
+a: 0
+},
+{
+q: "Another name for multicore processors is ________?",
+o: [
+"Single processor",
+"Multi-core CPU",
+"Vector processor",
+"Scalar processor"
+],
+a: 1
+},
+{
+q: "The use of binary data and logical operations to process information in digital circuits is called ________?",
+o: [
+"Digital Logic",
+"Arithmetic",
+"Programming",
+"Encoding"
+],
+a: 0
+},
+{
+q: "The design, structure and configuration of how a system works is called ________?",
+o: [
+"Computer Architecture",
+"System Programming",
+"Computer Networking",
+"Software Engineering"
+],
+a: 0
+},
+{
+q: "Two examples of modern multiprocessor architectures are ________ and ________?",
+o: [
+"SMP and MPP",
+"RAM and ROM",
+"CPU and GPU",
+"LAN and WAN"
+],
+a: 0
+},
+{
+q: "Boolean logic variables have two possible values ________ or ________?",
+o: [
+"True or False",
+"High or Medium",
+"Large or Small",
+"On or Medium"
+],
+a: 0
+},
+
+{
+q: "Two software techniques of Instruction level parallelism are ________ and ________?",
+o: [
+"Loop unrolling and instruction scheduling",
+"Paging and segmentation",
+"Caching and buffering",
+"Compilation and linking"
+],
+a: 0
+},
+
+{
+q: "Most chips used in designing of processor circuits is made of ________?",
+o: [
+"Electrons",
+"Copper",
+"Iron",
+"Silicon"
+],
+a: 3
+},
+{
+q: "Digital logic design involves the creation of electronic circuits that operate on ________?",
+o: [
+"Computer architecture",
+"System algebra",
+"Boolean signal",
+"Logic signal"
+],
+a: 2
+},
+{
+q: "________ overlaps execution by carrying out multiple instructions simultaneously?",
+o: [
+"Data Transfer",
+"Throughput",
+"Pipelining",
+"Instruction Set Architecture"
+],
+a: 2
+},
+{
+q: "The kind of circuits that depend both on current input values and past sequence of inputs is ________?",
+o: [
+"Combinational circuits",
+"Sequential circuits",
+"Logic circuits",
+"Power circuits"
+],
+a: 1
+},
+{
+q: "Clock speed is measured in ________?",
+o: [
+"Hertz",
+"Watt",
+"Second",
+"millisecond"
+],
+a: 0
+},
+{
+q: "Throughput of a system deals with ________ done?",
+o: [
+"Time of work",
+"work design",
+"quality of work",
+"amount of work"
+],
+a: 3
+},
+{
+q: "Processor used in modern day computer design for better performance is ________?",
+o: [
+"Dual core",
+"tri core",
+"multi core",
+"chip core"
+],
+a: 2
+},
+{
+q: "Communication in CPU units is carried out through a pathway called ________?",
+o: [
+"processor",
+"bus",
+"data",
+"address"
+],
+a: 1
+},
+{
+q: "The following are types of instructions in a computer except:",
+o: [
+"Arithmetic/Logic",
+"Data Transfer",
+"Enter and Delete",
+"Branch and Jump"
+],
+a: 2
+},
+{
+q: "Computer effectiveness is being developed over the years through computer ________?",
+o: [
+"Architecture",
+"Networking",
+"Programming",
+"Maintenance"
+],
+a: 0
+},
+{
+q: "Basic building blocks used in digital logic design are called ________?",
+o: [
+"Logic gates",
+"Registers",
+"Flip-flops",
+"Processors"
+],
+a: 0
+},
+{
+q: "Two types of memory that can be used before the main memory are ________ and ________?",
+o: [
+"Cache and Register",
+"RAM and ROM",
+"Hard disk and SSD",
+"Flash and Optical"
+],
+a: 0
+},
+{
+q: "Name two principles of computer system design:",
+o: [
+"Performance and Cost",
+"Hardware and Software",
+"Memory and Storage",
+"Input and Output"
+],
+a: 0
+},
+{
+q: "Three examples of logic gates used in creation of electronic circuits are ________?",
+o: [
+"AND, OR, NAND",
+"RAM, ROM, Cache",
+"CPU, GPU, ALU",
+"Input, Output, Control"
+],
+a: 0
+},
+{
+q: "Hardware techniques used to increase instruction level parallelism include ________?",
+o: [
+"Pipelining and Superscalar execution",
+"Caching and Paging",
+"Segmentation and Paging",
+"Compilation and Linking"
+],
+a: 0
+},
+
+
+{
+q: "Instruction Set Architecture (ISA) refers to ________?",
+o: [
+"The interface between hardware and software",
+"The physical layout of the motherboard",
+"The speed of the processor",
+"The internal wiring of a computer"
+],
+a: 0
+},
+{
+q: "The part of the CPU responsible for performing arithmetic and logical operations is called ________?",
+o: [
+"Control Unit",
+"Arithmetic Logic Unit",
+"Register File",
+"Bus Interface"
+],
+a: 1
+},
+{
+q: "Which of the following is NOT a type of processor benchmarking method?",
+o: [
+"Synthetic benchmark",
+"Application benchmark",
+"Kernel benchmark",
+"Sequential benchmark"
+],
+a: 3
+},
+{
+q: "Processor performance can be improved primarily by increasing ________?",
+o: [
+"Clock rate",
+"Keyboard speed",
+"Monitor resolution",
+"Disk size"
+],
+a: 0
+},
+{
+q: "Which memory is closest to the CPU and fastest in operation?",
+o: [
+"Cache memory",
+"Main memory",
+"Secondary storage",
+"Virtual memory"
+],
+a: 0
+},
+{
+q: "Virtual memory is mainly implemented using ________?",
+o: [
+"Hard disk",
+"Registers",
+"ROM",
+"Cache"
+],
+a: 0
+},
+{
+q: "Cache memory works on the principle of ________?",
+o: [
+"Locality of reference",
+"Binary computation",
+"Sequential access",
+"Memory segmentation"
+],
+a: 0
+},
+{
+q: "Which type of cache mapping allows a block to be placed in any cache line?",
+o: [
+"Direct mapping",
+"Associative mapping",
+"Set associative mapping",
+"Sequential mapping"
+],
+a: 1
+},
+{
+q: "Pipeline hazards occur due to ________?",
+o: [
+"Instruction conflicts",
+"Hardware limitations",
+"Data dependencies",
+"All of the above"
+],
+a: 3
+},
+{
+q: "The main purpose of pipelining in processors is to ________?",
+o: [
+"Increase instruction throughput",
+"Reduce memory size",
+"Lower power supply",
+"Increase disk storage"
+],
+a: 0
+},
+{
+q: "A pipeline stall occurs when ________?",
+o: [
+"The pipeline must wait before executing the next instruction",
+"The processor is turned off",
+"The cache is full",
+"The RAM fails"
+],
+a: 0
+},
+{
+q: "Instruction Level Parallelism (ILP) allows ________?",
+o: [
+"Multiple instructions to execute simultaneously",
+"Only one instruction per cycle",
+"Reduction in memory usage",
+"Improved keyboard input"
+],
+a: 0
+},
+{
+q: "Which technique is commonly used to reduce pipeline hazards?",
+o: [
+"Instruction scheduling",
+"Memory formatting",
+"Disk partitioning",
+"File indexing"
+],
+a: 0
+},
+{
+q: "A superscalar processor is designed to ________?",
+o: [
+"Execute multiple instructions per clock cycle",
+"Reduce memory usage",
+"Lower processor temperature",
+"Improve disk speed"
+],
+a: 0
+},
+{
+q: "Multiprocessor architecture involves ________?",
+o: [
+"Using multiple CPUs within one system",
+"Using a single CPU with large memory",
+"Connecting multiple monitors",
+"Using many keyboards"
+],
+a: 0
+},
+{
+q: "Shared memory multiprocessors allow processors to ________?",
+o: [
+"Access a common memory space",
+"Use different operating systems",
+"Share monitors",
+"Use independent storage devices"
+],
+a: 0
+},
+{
+q: "Parallel processing improves system performance by ________?",
+o: [
+"Dividing tasks among multiple processors",
+"Reducing RAM size",
+"Increasing monitor resolution",
+"Limiting CPU operations"
+],
+a: 0
+},
+{
+q: "A bus in computer architecture is used for ________?",
+o: [
+"Communication between components",
+"Cooling the processor",
+"Storing programs",
+"Running applications"
+],
+a: 0
+},
+{
+q: "Which bus carries the location of data in memory?",
+o: [
+"Address bus",
+"Data bus",
+"Control bus",
+"Memory bus"
+],
+a: 0
+},
+{
+q: "The bus that transfers actual data between components is called ________?",
+o: [
+"Address bus",
+"Data bus",
+"Control bus",
+"Instruction bus"
+],
+a: 1
+},
+{
+q: "Control signals in a computer system are transmitted through ________?",
+o: [
+"Control bus",
+"Data bus",
+"Address bus",
+"Memory bus"
+],
+a: 0
+},
+{
+q: "Which of the following storage devices is non-volatile?",
+o: [
+"ROM",
+"RAM",
+"Cache",
+"Register"
+],
+a: 0
+},
+{
+q: "Registers are used in the CPU to ________?",
+o: [
+"Store temporary data during processing",
+"Store permanent programs",
+"Replace RAM",
+"Manage disk storage"
+],
+a: 0
+},
+{
+q: "Instruction format defines ________?",
+o: [
+"The layout of bits in an instruction",
+"The number of processors",
+"The memory size",
+"The disk capacity"
+],
+a: 0
+},
+{
+q: "Addressing modes are used to ________?",
+o: [
+"Specify the location of operands",
+"Increase CPU temperature",
+"Reduce memory size",
+"Improve graphics display"
+],
+a: 0
+},
+{
+q: "Immediate addressing mode means ________?",
+o: [
+"The operand is part of the instruction",
+"The operand is in memory",
+"The operand is in cache",
+"The operand is in disk"
+],
+a: 0
+},
+{
+q: "Direct addressing mode means ________?",
+o: [
+"The instruction contains the memory address of the operand",
+"The operand is in register",
+"The operand is immediate",
+"The operand is virtual"
+],
+a: 0
+},
+{
+q: "Indirect addressing mode means ________?",
+o: [
+"The address field refers to another address",
+"The operand is immediate",
+"The operand is in register",
+"The operand is constant"
+],
+a: 0
+},
+{
+q: "Parallel computing systems are designed to ________?",
+o: [
+"Perform many calculations simultaneously",
+"Reduce memory size",
+"Limit instruction execution",
+"Decrease processing speed"
+],
+a: 0
+},
+{
+q: "The main goal of computer architecture design is to ________?",
+o: [
+"Maximize performance while minimizing cost",
+"Increase monitor size",
+"Reduce keyboard input",
+"Limit processor speed"
+],
+a: 0
+},
+
+
+{
+q: "CPU execution time is calculated using ________?",
+o: [
+"Instruction Count × CPI × Clock Cycle Time",
+"Clock Rate × Memory Size",
+"Instruction Length × Bus Width",
+"Cache Size × Clock Speed"
+],
+a: 0
+},
+{
+q: "CPI in processor performance evaluation stands for ________?",
+o: [
+"Cycles Per Instruction",
+"Clock Per Instruction",
+"Central Processing Instruction",
+"Cycle Performance Index"
+],
+a: 0
+},
+{
+q: "The performance of a processor is inversely proportional to ________?",
+o: [
+"Execution time",
+"Clock frequency",
+"Instruction throughput",
+"Pipeline depth"
+],
+a: 0
+},
+{
+q: "Speedup in parallel computing is defined as ________?",
+o: [
+"Sequential execution time divided by parallel execution time",
+"Parallel time multiplied by sequential time",
+"Clock speed divided by RAM size",
+"Execution time divided by CPU speed"
+],
+a: 0
+},
+{
+q: "Amdahl’s Law is used to determine ________?",
+o: [
+"The maximum improvement achievable through parallelization",
+"The size of processor cache",
+"The speed of RAM",
+"The instruction length"
+],
+a: 0
+},
+{
+q: "The smallest unit of data storage in a computer is ________?",
+o: [
+"Bit",
+"Byte",
+"Word",
+"Nibble"
+],
+a: 0
+},
+{
+q: "Which memory is typically used to implement cache?",
+o: [
+"SRAM",
+"DRAM",
+"ROM",
+"Flash"
+],
+a: 0
+},
+{
+q: "Main memory in most computers is implemented using ________?",
+o: [
+"DRAM",
+"SRAM",
+"ROM",
+"Cache"
+],
+a: 0
+},
+{
+q: "A cache miss occurs when ________?",
+o: [
+"Requested data is not found in cache",
+"Cache is full",
+"Processor stops execution",
+"RAM becomes empty"
+],
+a: 0
+},
+{
+q: "The hit ratio in cache memory refers to ________?",
+o: [
+"The percentage of memory accesses found in cache",
+"The size of cache memory",
+"The number of cache blocks",
+"The speed of the CPU"
+],
+a: 0
+},
+{
+q: "Write-through cache policy means ________?",
+o: [
+"Data written to cache is immediately written to main memory",
+"Data is written only to cache",
+"Cache is bypassed during write",
+"Data is written to disk first"
+],
+a: 0
+},
+{
+q: "Write-back cache policy means ________?",
+o: [
+"Data is written to main memory only when replaced from cache",
+"Data is written to disk immediately",
+"Data is written to RAM directly",
+"Cache memory is cleared automatically"
+],
+a: 0
+},
+{
+q: "Structural hazards in pipelining occur when ________?",
+o: [
+"Hardware resources are insufficient",
+"Instructions depend on previous data",
+"Branch instructions occur",
+"Memory is full"
+],
+a: 0
+},
+{
+q: "Data hazards occur when ________?",
+o: [
+"Instructions depend on the result of previous instructions",
+"CPU clock is slow",
+"Cache size is small",
+"Disk access fails"
+],
+a: 0
+},
+{
+q: "Control hazards in pipelining are mainly caused by ________?",
+o: [
+"Branch instructions",
+"Data conflicts",
+"Memory access delays",
+"Cache replacement"
+],
+a: 0
+},
+{
+q: "Branch prediction is used to ________?",
+o: [
+"Reduce pipeline stalls caused by branch instructions",
+"Increase memory capacity",
+"Reduce instruction size",
+"Improve disk performance"
+],
+a: 0
+},
+{
+q: "Superscalar architecture allows ________?",
+o: [
+"Multiple instructions to be issued per clock cycle",
+"Only one instruction per cycle",
+"Sequential execution only",
+"Cache-only execution"
+],
+a: 0
+},
+{
+q: "A multicore processor improves performance mainly through ________?",
+o: [
+"Parallel execution of tasks",
+"Increasing instruction length",
+"Reducing memory size",
+"Lowering clock rate"
+],
+a: 0
+},
+{
+q: "The Flynn’s taxonomy classification includes ________?",
+o: [
+"SISD, SIMD, MISD, MIMD",
+"RAM, ROM, Cache, Register",
+"CPU, GPU, ALU, CU",
+"Bus, Port, Cache, Disk"
+],
+a: 0
+},
+{
+q: "SIMD architecture stands for ________?",
+o: [
+"Single Instruction Multiple Data",
+"Single Input Multiple Device",
+"Sequential Instruction Memory Data",
+"System Integrated Memory Design"
+],
+a: 0
+},
+{
+q: "MIMD architecture stands for ________?",
+o: [
+"Multiple Instruction Multiple Data",
+"Memory Integrated Multiple Device",
+"Multiple Input Memory Data",
+"Machine Instruction Memory Design"
+],
+a: 0
+},
+{
+q: "In bus architecture, bus contention occurs when ________?",
+o: [
+"Multiple devices attempt to use the bus simultaneously",
+"CPU stops executing",
+"Memory becomes full",
+"Disk speed is reduced"
+],
+a: 0
+},
+{
+q: "Memory hierarchy is designed mainly to ________?",
+o: [
+"Balance speed, cost, and capacity",
+"Reduce CPU instructions",
+"Increase monitor resolution",
+"Improve keyboard speed"
+],
+a: 0
+},
+{
+q: "Registers are faster than cache because they are ________?",
+o: [
+"Located inside the CPU",
+"Larger than RAM",
+"Connected to disk",
+"Shared with GPU"
+],
+a: 0
+},
+{
+q: "The fetch stage of instruction execution involves ________?",
+o: [
+"Retrieving instruction from memory",
+"Performing arithmetic operation",
+"Writing result to disk",
+"Clearing registers"
+],
+a: 0
+},
+{
+q: "The decode stage of instruction execution involves ________?",
+o: [
+"Interpreting the instruction",
+"Fetching memory address",
+"Executing arithmetic operations",
+"Saving results"
+],
+a: 0
+},
+{
+q: "The execute stage of instruction execution involves ________?",
+o: [
+"Performing the operation specified by the instruction",
+"Reading keyboard input",
+"Saving data to disk",
+"Clearing memory"
+],
+a: 0
+},
+{
+q: "Instruction pipelining improves performance by ________?",
+o: [
+"Overlapping instruction execution stages",
+"Reducing CPU registers",
+"Lowering clock speed",
+"Eliminating memory"
+],
+a: 0
+},
+{
+q: "Which of the following is NOT part of the CPU?",
+o: [
+"Arithmetic Logic Unit",
+"Control Unit",
+"Registers",
+"Hard Disk"
+],
+a: 3
+},
+{
+q: "The primary purpose of benchmarking a processor is to ________?",
+o: [
+"Evaluate system performance",
+"Increase CPU speed",
+"Replace RAM",
+"Improve keyboard response"
+],
+a: 0
+}
+  
+];
+
+let current = 0;
+let score = 0;
+
+// ✅ Pick 60 random questions WITHOUT modifying quizData
+function pickRandomQuestions(bank, count) {
+  const copy = [...bank];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, count);
+}
+
+const examData = pickRandomQuestions(quizData, 60);
+
+let answers = new Array(examData.length).fill(null);
+let shuffledOptions = new Array(examData.length).fill(null);
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const nextBtn = document.getElementById("nextBtn");
+const prevBtn = document.getElementById("prevBtn");
+const counterEl = document.getElementById("counter");
+const resultEl = document.getElementById("result");
+
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+function loadQuestion() {
+  const q = examData[current];
+
+  counterEl.textContent = `Question ${current + 1} of ${examData.length}`;
+  questionEl.innerHTML = q.q;
+  optionsEl.innerHTML = "";
+
+  prevBtn.disabled = current === 0;
+
+  let optionsToRender;
+
+  if (shuffledOptions[current] === null) {
+    optionsToRender = q.o.map((text, index) => ({
+      text,
+      originalIndex: index
+    }));
+
+    shuffleArray(optionsToRender);
+    shuffledOptions[current] = optionsToRender;
+  } else {
+    optionsToRender = shuffledOptions[current];
+  }
+
+  optionsToRender.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt.text;
+
+    if (answers[current] !== null) {
+      btn.disabled = true;
+
+      if (opt.originalIndex === q.a) {
+        btn.classList.add("correct");
+      }
+
+      if (
+        opt.originalIndex === answers[current] &&
+        answers[current] !== q.a
+      ) {
+        btn.classList.add("wrong");
+      }
+    }
+
+    btn.onclick = () => selectAnswer(opt.originalIndex);
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(index) {
+  if (answers[current] !== null) return;
+
+  answers[current] = index;
+  if (index === examData[current].a) score++;
+
+  loadQuestion();
+}
+
+nextBtn.onclick = () => {
+  if (current < examData.length - 1) {
+    current++;
+    loadQuestion();
+  } else {
+    showResult();
+  }
+};
+
+prevBtn.onclick = () => {
+  if (current > 0) {
+    current--;
+    loadQuestion();
+  }
+};
+
+function showResult() {
+  questionEl.style.display = "none";
+  optionsEl.style.display = "none";
+  counterEl.style.display = "none";
+  document.querySelector(".nav-buttons").style.display = "none";
+
+  const percentage = ((score / examData.length) * 100).toFixed(2);
+  resultEl.style.display = "block";
+  restartBtn.style.display ="block";
+
+  resultEl.innerHTML = `
+    <p><strong>Quiz Completed</strong></p>
+    <p>Score: ${score} / ${examData.length}</p>
+    <p>Percentage: ${percentage}%</p>
+  `;
+}
+
+restartBtn.onclick = () => {
+  current = 0;
+  score = 0;
+
+  const newExamData = pickRandomQuestions(quizData, 60);
+  examData.length = 0;
+  examData.push(...newExamData);
+
+  answers = new Array(examData.length).fill(null);
+  shuffledOptions = new Array(examData.length).fill(null);
+
+  questionEl.style.display = "block";
+  optionsEl.style.display = "block";
+  counterEl.style.display = "block";
+  document.querySelector(".nav-buttons").style.display = "flex";
+  resultEl.style.display = "none";
+  restartBtn.style.display = "none";
+
+  prevBtn.disabled = true;
+  nextBtn.disabled = false;
+
+  loadQuestion();
+};
+
+loadQuestion();
+</script>
+
+</body>
+</html>
